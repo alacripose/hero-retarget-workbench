@@ -1,7 +1,6 @@
 #Requires -RunAsAdministrator
 # WinRust v0.5.6 rollback for a machine whose installer was quarantined as
 # Trojan:Win32/Bearfoos.B!ml. Path-agnostic: no user name, no drive letters.
-#
 # Phase 1 restores the quarantined copy into a scratch folder and hashes it
 #          against the official v0.5.6 digest.
 # Phase 2 hands it back to Defender with a targeted scan.
@@ -9,7 +8,6 @@
 #          (src/install/*.rs) and the on-disk journal, because the installer
 #          that would do "Remove all" is itself gone.
 # Phase 4 verifies the Windows 11 shell is back.
-#
 # Usage (elevated):
 #   powershell -NoProfile -ExecutionPolicy Bypass -File tools\winrust_rollback.ps1
 

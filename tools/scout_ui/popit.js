@@ -1,4 +1,3 @@
-/*
  * Scout port Popit surface.
  *
  * The page is a reading of one report file. It never invents a value: a field

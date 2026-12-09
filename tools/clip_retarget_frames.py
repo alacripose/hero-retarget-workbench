@@ -60,7 +60,6 @@ def _joints_with_transforms(model):
     return rows
 
 
-# --- quaternion helpers (x, y, z, w) -------------------------------------------------
 
 
 def _qmul(a, b):

@@ -123,9 +123,7 @@ def section_hash(value: str) -> str:
     return sha256(value.encode("utf-8")).hexdigest()
 
 
-# ---------------------------------------------------------------------------
 # Render meshes and body groups
-#
 # A modeldoc references one DMX per render mesh (``RenderMeshFile`` with a
 # ``name`` and a ``filename``), and a ``BodyGroupList`` selects which of those
 # meshes are shown together. The game's own hero models already do this (a body
@@ -133,7 +131,6 @@ def section_hash(value: str) -> str:
 # need a second vmdl: it needs one more RenderMeshFile and a body-group choice
 # that names it. The functions here edit that source text and nothing else; only
 # ``migrate`` writes a vmdl file.
-# ---------------------------------------------------------------------------
 
 FIELD = re.compile(r'^\s*([A-Za-z0-9_]+)\s*=\s*"(.*)"\s*,?\s*$')
 RENDER_MESH_CLASS = "RenderMeshFile"

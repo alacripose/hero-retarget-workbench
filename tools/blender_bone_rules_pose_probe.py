@@ -111,7 +111,6 @@ def main() -> int:
 
     checks: dict[str, object] = {}
 
-    # --- the map itself -------------------------------------------------
     count = dmf.workbench.scan_bone_map(settings)
     checks["scan_rows"] = count
     rows = {entry.source: entry for entry in settings.bone_map}
@@ -125,7 +124,6 @@ def main() -> int:
         "Sp_Hi_Mskirt0_B_01",
     }, rows
 
-    # --- typing one target answers its mirror ---------------------------
     rows["elbow_L"].state = "MAPPED"
     rows["elbow_L"].target = "arm_lower_L"
     checks["mirror_target"] = rows["elbow_R"].target
@@ -136,7 +134,6 @@ def main() -> int:
     checks["rules_learned"] = [f"{row.source}->{row.target}" for row in settings.bone_rules]
     assert any(row.source == "elbow" for row in settings.bone_rules), checks["rules_learned"]
 
-    # --- rules the user writes by hand, applied by the button -----------
     shoulder_rule = settings.bone_rules.add()
     shoulder_rule.source = "shoulder"
     shoulder_rule.target = "arm_upper_L"
@@ -163,7 +160,6 @@ def main() -> int:
         "Sp_Hi_Mskirt0_B_01": "EXTRA",
     }, checks["skirt_states"]
 
-    # --- scan applies the rules, and keeps what the user chose ----------
     rows["Sp_Hi_Mskirt0_B_00"].state = "IGNORED"
     rows["Sp_Hi_Mskirt0_B_00"].target = ""
     rows["elbow_L"].target = "arm_lower_L"
@@ -186,7 +182,6 @@ def main() -> int:
     assert checks["rescan_pelvis"] == ("MAPPED", "pelvis"), checks["rescan_pelvis"]
     rows = again
 
-    # --- the native list header actually filters and sorts --------------
     class _FakeList:
         filter_name = "skirt"
         use_filter_sort_alpha = False
@@ -221,7 +216,6 @@ def main() -> int:
     ]
     assert sorted(checks["lists_filter"]) == sorted(lists), checks["lists_filter"]
 
-    # --- editing a rule applies it to the map, no extra press --------
     # The owner's case: a prefix rule with a real target and Sets row = Mapped.
     skirt_rule.state = "MAPPED"
     skirt_rule.target = "pelvis"
@@ -240,7 +234,6 @@ def main() -> int:
     assert checks["rule_edit_skirt_01"] == ("MAPPED", "pelvis"), checks["rule_edit_skirt_01"]
     assert checks["rule_edit_skirt_00"] == ("IGNORED", ""), checks["rule_edit_skirt_00"]
 
-    # --- one finger row teaches the whole numbered chain ---------------
     finger_source = armature(
         "finger_rig",
         [("pelvis", (0.0, 0.0, 1.0), (0.0, 0.0, 1.1), None)]
@@ -335,7 +328,6 @@ def main() -> int:
     settings.custom_armature = source
     settings.target_armature = hero
 
-    # --- stance: the source is level, the hero is lowered ---------------
     checks["source_stance"] = dmf.poseview.stance(settings)
     saved = settings.custom_armature
     settings.custom_armature = hero
@@ -385,7 +377,6 @@ def main() -> int:
     assert identity < 1e-6, identity
     settings.pose_preview = False
 
-    # --- an import does not inherit the previous rig's names ------------
     for index, name in enumerate(("shiv_body", "shiv_head", "shiv_hair")):
         mesh = bpy.data.meshes.new(name)
         obj = bpy.data.objects.new(name, mesh)

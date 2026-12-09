@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" data-popit="drive-ledger">
+<head>
+<meta charset="utf-8" />
+<title>Popit drive ledger</title>
+<style>
+  :root { --ground: #0c0e11; --ink: #e7e3d8; --muted: #8d8a80; --gold: #f0c454;
+          --edge: #23262b; --bad: #e2765f; }
+  body { margin: 0; background: var(--ground); color: var(--ink);
+         font: 14px/1.5 "Archivo", "Segoe UI", sans-serif; }
+  header { border-bottom: 1px solid var(--edge); padding: 18px 22px; }
+  h1 { margin: 0; font-size: 15px; letter-spacing: .14em; text-transform: uppercase; }
+  h2 { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+       margin: 22px 0 6px; }
+  .mark { color: var(--gold); }
+  main { padding: 0 22px 40px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--edge); font-size: 13px; }
+  th { color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: .1em;
+       font-size: 11px; }
+  code { font-family: "IBM Plex Mono", monospace; color: var(--muted); }
+  .state { font-family: "IBM Plex Mono", monospace; font-size: 12px; }
+</style>
+</head>
+<body data-popit="drive-ledger">
+<header>
+  <h1><span class="mark">&#9671;</span> drive ledger &middot; <span id="ledger-state">reading</span></h1>
+</header>
+<main>
+  <h2>drives, by measured speed</h2>
+  <table id="drive-table"><thead><tr><th>drive</th><th>write MiB/s</th><th>read MiB/s</th>
+    <th>free GB</th><th>total GB</th></tr></thead><tbody></tbody></table>
+  <h2>hashed copies, ready to reclaim</h2>
+  <p id="backed-line">&nbsp;</p>
+  <table id="backed-table"><thead><tr><th>digest</th><th>MB</th><th>drives</th></tr></thead>
+    <tbody></tbody></table>
+</main>
+<script>
+fetch("/report.json").then((reply) => reply.json()).then((body) => {
+  const state = document.getElementById("ledger-state");
+  state.textContent = body.ledger_state || "ready";
+  const gb = (value) => (Number(value) / 1073741824).toFixed(1);
+  document.querySelector("#drive-table tbody").innerHTML = (body.drives || []).map((row) =>
+    `<tr><td>${row.root}</td><td>${row.write_mib_s}</td><td>${row.read_mib_s}</td>` +
+    `<td>${gb(row.free_bytes)}</td><td>${gb(row.total_bytes)}</td></tr>`).join("") ||
+    '<tr><td colspan="5">no drive measured</td></tr>';
+  const backed = body.backed || {};
+  document.getElementById("backed-line").textContent =
+    `${backed.digests || 0} digests hashed · ${backed.backed_digests || 0} held on two drives · ` +
+    `${gb(backed.reclaimable_bytes || 0)} GB reclaimable from the extra copies`;
+  document.querySelector("#backed-table tbody").innerHTML = (backed.top || []).map((row) =>
+    `<tr><td><code>${row.digest.slice(0, 34)}</code></td>` +
+    `<td>${(row.bytes / 1e6).toFixed(1)}</td><td>${row.drives.join(" ")}</td></tr>`).join("") ||
+    '<tr><td colspan="3">no digest is held on two drives yet</td></tr>';
+});
+</script>
+</body>
+</html>

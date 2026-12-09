@@ -198,7 +198,6 @@ def parse_qc_sequences(qc_path: Path) -> dict[str, str]:
     return resolved
 
 
-# --- quaternions (x, y, z, w) -------------------------------------------------------
 
 
 def _qmul(a, b):

@@ -37,7 +37,6 @@ MODEL_VMDL = f"{MODEL_ROOT}/{MESH_NAME}.vmdl"
 JOINTS_PER_VERTEX = 4
 
 
-# --------------------------------------------------------------------------- kv2 reading
 
 
 @dataclass
@@ -218,7 +217,6 @@ def _resolve(element: Element, key: str) -> Element | None:
     return None
 
 
-# --------------------------------------------------------------------------- the port's geometry
 
 
 @dataclass
@@ -413,7 +411,6 @@ def solve_weights(positions, joints, world):
     return weights
 
 
-# --------------------------------------------------------------------------- writing
 
 
 def _number(value: float) -> str:
@@ -790,7 +787,6 @@ def write_materials(directory: Path, textures: list[str], texture_dir: Path | No
     return written
 
 
-# --------------------------------------------------------------------------- reading the result back
 
 
 def inspect_mesh_dmx(path: Path) -> dict:

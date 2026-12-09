@@ -766,7 +766,6 @@ def run(root: Path, clips: str = "", bodies: str = "", game_skeleton: str = "", 
     #      same failure from the 2026-11-15 pelvis re-parent; the gate did not refuse it then and
     #      no check covered it until now.
     # 2c-3a. The skeleton's tree and rests are recorded, not refused.
-    #
     # Two rules lived here on 2026-11-16 and both were disproven by the pinned Shiv build
     # (`pak93_dir.vpk`, sha256 `01efc18e…`), which renders the head, arms and tail correctly:
     # its skeleton is the game's own animation skeleton with the tail appended, so it carries the
@@ -1076,7 +1075,6 @@ def run(root: Path, clips: str = "", bodies: str = "", game_skeleton: str = "", 
         report.update({"game_slot_shifts": len(shifted)})
 
     # 3a-2. THE refusal for a rotated head, arm or tail: a game joint may not change slot.
-    #
     # Its statement is taken from the two skeletons that render the head, arms and tail correctly,
     # not from a rule of our own:
     #   * the game's own `haze_skel.dmx` lists `weaponHand_L` at 6, `head` at 15, `hand_L` at 20,
@@ -1085,7 +1083,6 @@ def run(root: Path, clips: str = "", bodies: str = "", game_skeleton: str = "", 
     #     with the tail appended after every stock joint, nothing re-ordered, and the owner reports
     #     its head, arms and tail correct (`WALK-ORDER shiv_tailbones.dmx ... inversions=5` — that
     #     document's list is NOT its own walk order and still renders correctly).
-    #
     # The builds that rotated did move game joints: v6 put `weaponHand_L` at 50 and `weaponHand_R`
     # at 91; v9 kept the game's prefix in `jointList` while walking a different prefix; v15 nested
     # the `*_end` leaves beside their parents, moving `hand_L` 20 -> 21 and `hand_R` 53 -> 61.

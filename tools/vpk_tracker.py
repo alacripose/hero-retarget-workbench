@@ -86,7 +86,6 @@ class TrackerError(RuntimeError):
     pass
 
 
-# ---------------------------------------------------------------------------
 # S2V listing
 
 
@@ -209,7 +208,6 @@ def capture_vpk(
     return row
 
 
-# ---------------------------------------------------------------------------
 # SteamFileDownloader: historical manifests without an installed build
 
 
@@ -388,7 +386,6 @@ def fetch_manifests(
     return fetched
 
 
-# ---------------------------------------------------------------------------
 # Public build history and saved Steam login
 
 _BUILD_LOCK = threading.Lock()
@@ -544,7 +541,6 @@ def steam_login_status(*, refresh: bool = False) -> dict:
     return dict(status)
 
 
-# ---------------------------------------------------------------------------
 # Snapshots
 
 
@@ -768,7 +764,6 @@ def load_snapshot_by_id(identifier: str) -> dict:
     return _read_json(path)
 
 
-# ---------------------------------------------------------------------------
 # Diff
 
 
@@ -1061,7 +1056,6 @@ def append_ledger(row: dict) -> None:
     _append_ledger(row)
 
 
-# ---------------------------------------------------------------------------
 # Local UI server
 
 _SNAPSHOT_CACHE: dict[str, tuple[int, dict]] = {}
@@ -1575,7 +1569,6 @@ def serve(
     return 0
 
 
-# ---------------------------------------------------------------------------
 # CLI
 
 
@@ -1587,7 +1580,6 @@ def _default_vpks(game_dir: Path, include_addons: bool) -> list[Path]:
     return [path for path in paths if path.is_file()]
 
 
-# ---------------------------------------------------------------------------
 # Live local-build watch
 
 _LIVE_LOCK = threading.Lock()

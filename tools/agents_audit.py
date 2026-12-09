@@ -67,6 +67,30 @@ SECTION = re.compile(r"^## (.+)$", re.M)
 DATE = re.compile(r"^(\d{4}-\d{2}-\d{2})\s*[—-]\s*(.+)$")
 BACKTICK_PATH = re.compile(r"`([A-Za-z0-9_][\w./\\-]*\.(?:vpk|dmx|json|jsonl|py|md|gi|vmdl|vnmclip|vnmskel))`")
 EVIDENCE_ROOT = ("artifacts/", "ledger/", "tools/", "tickets/", "logs/", "blender/", "forge/", "tests/")
+FAMILY_ROSTER = Path("F:/Documents/civilian-restore/probes/roster.json")
+ROOT_TOKENS = {
+    "<drive-F>": "F:",
+    "<home>": str(ROOT.parents[1]),
+    "<legacy-home>": "D:/Users/alacrity",
+}
+
+
+def family_project_roots():
+    """Project roots from the generated family roster, including the Debian side."""
+    try:
+        data = json.loads(FAMILY_ROSTER.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    roots = {}
+    for row in data.get("rows", []):
+        name = str(row.get("name", "")).strip()
+        raw = str(row.get("root", "")).strip()
+        if not name or not raw:
+            continue
+        for token, value in ROOT_TOKENS.items():
+            raw = raw.replace(token, value)
+        roots[name] = None if "<debian>" in raw else Path(raw)
+    return roots
 # A section that costs this many lines without a refusal, a receipt or a rule is narrative.
 COST_BUDGET = 60
 # A rule file that has to be read in full keeps a budget a reader can meet. Evidence is unbounded
@@ -118,11 +142,22 @@ def missing_paths(text: str) -> list[dict]:
     missing = []
     for match in BACKTICK_PATH.finditer(text):
         value = match.group(1).replace("\\", "/")
-        if not value.startswith(EVIDENCE_ROOT):
-            continue
+        # A project-qualified path is resolved below from the live family roster.
         if any(marker in value for marker in ("<", ">", "*", "…")):
             continue
-        target = ROOT / value
+        if value.startswith(EVIDENCE_ROOT):
+            target = ROOT / value
+        else:
+            prefix, separator, rest = value.partition("/")
+            roots = family_project_roots()
+            if not separator or prefix not in roots:
+                continue
+            base = roots[prefix]
+            if base is None:
+                line = text[: match.start()].count("\n") + 1
+                missing.append({"path": value, "line": line, "root": "debian"})
+                continue
+            target = base / rest
         if target.exists():
             continue
         line = text[: match.start()].count("\n") + 1
@@ -138,12 +173,19 @@ def current_state(rows: list[dict], text: str) -> dict:
     """A2: the installed slot and the refuted builds, reachable early."""
     hits = [row for row in rows if "current state" in row["name"].lower()]
     early = [row for row in hits if row["line"] <= STATE_WITHIN]
-    head = text[: 4000]
+    # A2 is a line-window check: the mandated fixture block can exceed 4,000 characters,
+    # so measure the first STATE_WITHIN lines rather than an arbitrary byte cutoff.
+    head = "\n".join(text.splitlines()[:STATE_WITHIN])
+    after_fixture = text.split("**family-permanent-fixture:end**", 1)[-1] if "**family-permanent-fixture:end**" in text else text
+    first_section = next((line.strip("# ").strip() for line in after_fixture.splitlines()
+                          if line.startswith("## ")), "")
     names_installed = "pak97_dir.vpk" in head
     names_digest = bool(re.search(r"\b[0-9a-f]{8,64}\b", head))
     return {
         "sections": [row["title"] for row in hits],
         "early": [row["title"] for row in early],
+        "first_after_fixture": first_section,
+        "first_is_current": first_section.lower() == "current state",
         "installed_named_within_150_lines": names_installed,
         "digest_named_within_150_lines": names_digest,
     }
@@ -173,6 +215,37 @@ def owner_gendering(text: str) -> list[dict]:
                 violations.append({"line": number, "sentence": sentence.strip()[:120]})
                 break
     return violations
+
+
+HARNESS_BOUNDARY = re.compile(r"stay inside the project folder", re.IGNORECASE)
+NON_AUTHORITATIVE = re.compile(
+    r"non[ -]?authoritative|no authority|not an authori[sz]ation", re.IGNORECASE)
+
+
+def harness_boundary(text: str) -> dict:
+    """A9: the harness folder boundary is recorded as a collision, in this file.
+
+    The owner's rule (2026-11-26, verbatim in the section): the harness line that keeps a session
+    inside one folder has no authority on this machine, it was recorded on 2026-11-22 and then
+    dropped by the split that produced this index, and every project's agents file has to carry it.
+    A section that quotes the harness line without saying it is non-authoritative is not the record;
+    neither is one that omits the collision code the row is filed under.
+    """
+    rows = []
+    for row in sections(text):
+        body = row["body"]
+        if not HARNESS_BOUNDARY.search(body):
+            continue
+        rows.append({
+            "title": row["title"],
+            "line": row["line"],
+            "non_authoritative": bool(NON_AUTHORITATIVE.search(body)),
+            "collision": "collision" in body.lower(),
+            "code": "harness-folder-boundary" in body,
+        })
+    good = [row for row in rows
+            if row["non_authoritative"] and row["collision"] and row["code"]]
+    return {"sections": rows, "pass": bool(good)}
 
 
 def section_flags(row: dict) -> list[str]:
@@ -366,19 +439,27 @@ def audit(text: str) -> tuple[list[dict], dict]:
         if row["lines"] > COST_BUDGET and not {"refusal", "receipt"} & set(section_flags(row))
     ]
     gendered = owner_gendering(text)
+    boundary = harness_boundary(text)
     checks = [
         {"name": "A7 owner addressed, not gendered", "pass": not gendered,
          "detail": f"{len(gendered)} sentences gender the owner" + (f": {gendered[0]['sentence']}" if gendered else "")},
         {"name": "A1 one copy of a rule", "pass": not dups,
          "detail": f"{len(dups)} duplicated line runs" + (f", first at {dups[0]['first']} again {dups[0]['again']}" if dups else "")},
-        {"name": "A2 current state first", "pass": bool(state["early"]) and state["installed_named_within_150_lines"],
-         "detail": f"early sections {state['early']}, installed named {state['installed_named_within_150_lines']}"},
+        {"name": "A2 current state first", "pass": bool(state["early"]) and state["first_is_current"]
+         and state["installed_named_within_150_lines"],
+         "detail": f"early sections {state['early']}, first after fixture {state['first_after_fixture']!r}, "
+                   f"installed named {state['installed_named_within_150_lines']}"},
         {"name": "A3 evidence path exists", "pass": not missing,
          "detail": f"{len(missing)} unregistered dead citations" + (f": {[row['path'] for row in missing[:3]]}" if missing else "")
          + (f" ({len(annotated)} registered as removed)" if annotated else "")},
         {"name": "A5 bounded cost", "pass": not narrative,
          "detail": f"{len(narrative)} sections over {COST_BUDGET} lines with no refusal or receipt"
          + (f": {[row['title'][:40] for row in narrative[:3]]}" if narrative else "")},
+        {"name": "A9 harness boundary recorded", "pass": boundary["pass"],
+         "detail": (f"{len(boundary['sections'])} section(s) quote the harness line, "
+                    f"{sum(1 for row in boundary['sections'] if row['non_authoritative'])} say it is "
+                    f"non-authoritative") if boundary["sections"]
+         else "no section quotes the harness folder line; the 2026-11-26 rule is missing"},
     ]
     facts = {
         "lines": text.count("\n") + 1,
@@ -493,7 +574,15 @@ def selftest() -> int:
         ("A7 owner addressed, not gendered", "## a\nthe owner said he wanted it shipped\n"),
         ("A1 one copy of a rule", "## a\nx\ny\nz\n## b\nx\ny\nz\n"),
         ("A3 evidence path exists", "## a\nsee `artifacts/does-not-exist-anywhere.vpk`\n"),
+        ("A3 evidence path exists",
+         "## a\nsee `civilian-restore/artifacts/does-not-exist-anywhere.vpk`\n"),
+        ("A3 evidence path exists",
+         "## a\nsee `secure_shell_v2/reports/does-not-exist-anywhere.json`\n"),
         ("A5 bounded cost", "## a\n" + ("filler narrative line\n" * (COST_BUDGET + 5))),
+        # A9 fires on the harness line quoted and obeyed: a rule that restates it without
+        # refusing it is the failure, not the record.
+        ("A9 harness boundary recorded",
+         "## a\nStay inside the project folder. Do not read outside it.\n"),
     ]
     failures = []
     for name, text in cases:
@@ -506,7 +595,31 @@ def selftest() -> int:
     a3 = next(check for check in checks if check["name"] == "A3 evidence path exists")
     if not a3["pass"]:
         failures.append("A3 refused a clean file")
-    print(f"SELFTEST {'PASS' if not failures else 'FAIL'} {len(cases) + 1} cases, {len(failures)} failures")
+    a2 = next(check for check in checks if check["name"] == "A2 current state first")
+    if not a2["pass"]:
+        failures.append("A2 refused a file with Current state and the installed slot first")
+    preamble = "## a\n" + ("filler narrative line\n" * (STATE_WITHIN - 2)) + "## Current state\n"
+    checks, _ = audit(preamble + f"\ninstalled `pak97_dir.vpk` `{'a'*12}`\n")
+    a2 = next(check for check in checks if check["name"] == "A2 current state first")
+    if a2["pass"]:
+        failures.append("A2 passed when Current state was not the first section after the fixture")
+    late = "## a\n" + ("filler narrative line\n" * (STATE_WITHIN + 10)) + "## Current state\n"
+    checks, _ = audit(late + f"\ninstalled `pak97_dir.vpk` `{'a'*12}`\n")
+    a2 = next(check for check in checks if check["name"] == "A2 current state first")
+    if a2["pass"]:
+        failures.append("A2 passed when the installed slot was beyond STATE_WITHIN")
+    checks, _ = audit("## a\nno current state here\n")
+    a2 = next(check for check in checks if check["name"] == "A2 current state first")
+    if a2["pass"]:
+        failures.append("A2 passed when Current state was absent")
+    # A9's positive case: the same harness line, refused as a collision, is the record and passes.
+    recorded = (clean + "## b\nStay inside the project folder, a harness folder boundary that is "
+                "non-authoritative here; the collision is filed as harness-folder-boundary.\n")
+    checks, _ = audit(recorded)
+    a9 = next(check for check in checks if check["name"] == "A9 harness boundary recorded")
+    if not a9["pass"]:
+        failures.append("A9 refused a file that records the collision")
+    print(f"SELFTEST {'PASS' if not failures else 'FAIL'} {len(cases) + 5} cases, {len(failures)} failures")
     for failure in failures:
         print(f"  {failure}")
     return 0 if not failures else 1

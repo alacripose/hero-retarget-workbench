@@ -224,7 +224,6 @@ def main(argv: list[str] | None = None) -> int:
     ref = inventory(entries(reference))
     cand = inventory(entries(candidate))
 
-    # ---- structure ------------------------------------------------------------
     check(
         "model-not-shipped",
         "pass" if cand["models"] >= 1 else "refuse",
@@ -280,7 +279,6 @@ def main(argv: list[str] | None = None) -> int:
     else:
         check("clip-document-uncompiled", "unchecked", "no --clips folder given")
 
-    # ---- the functional half of parity ----------------------------------------
     gate = REPO / "artifacts" / "receipts" / f"{candidate.stem}-gate.json"
     if gate.is_file():
         receipt = json.loads(gate.read_text(encoding="utf-8"))

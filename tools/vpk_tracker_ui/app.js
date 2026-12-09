@@ -84,7 +84,6 @@ function snapshotOptionLabel(row) {
   return `${snapshotLabel(row)}${time ? ` · ${time}` : ''}`;
 }
 
-/* ---- popit shape fallback ------------------------------------------------ */
 
 const popitShape = { active: false, observer: null };
 
@@ -143,14 +142,13 @@ function initPopitShapes() {
   }
 }
 
-/* ---- launcher ------------------------------------------------------------ */
 
 const launcher = { open: false, info: null, job: null, polling: false, showLog: false, loginPending: false, loginTimer: null };
 
 function launcherChip(label, value, ok) {
   const chip = document.createElement('span');
   chip.className = 'launcher-chip';
-  chip.dataset.ok = String(!!ok);
+  chip.dataset.ok = String(Boolean(ok));
   const key = document.createElement('b');
   key.textContent = label;
   const val = document.createElement('span');
@@ -171,17 +169,17 @@ function renderLauncher() {
   status.replaceChildren();
   if (info) {
     status.append(
-      launcherChip('Viewer', info.s2v ? 'ready' : 'missing', !!info.s2v),
-      launcherChip('Steam tools', info.sfd ? 'ready' : 'missing', !!info.sfd),
+      launcherChip('Viewer', info.s2v ? 'ready' : 'missing', Boolean(info.s2v)),
+      launcherChip('Steam tools', info.sfd ? 'ready' : 'missing', Boolean(info.sfd)),
       launcherChip('Snapshots', number.format(info.snapshots || 0), (info.snapshots || 0) > 0),
     );
   }
 
   const job = launcher.job || (info && info.job);
-  const running = !!(job && job.status === 'running');
-  const loginReady = !!(info && info.login_window && info.sfd);
-  $('#launcher-snapshot').disabled = running || !!(info && !info.s2v);
-  const canFetch = !!(info && info.sfd && info.logged_in);
+  const running = (job && job.status === 'running');
+  const loginReady = (info && info.login_window && info.sfd);
+  $('#launcher-snapshot').disabled = running || (info && !info.s2v);
+  const canFetch = (info && info.sfd && info.logged_in);
   $('#launcher-fetch').disabled = running || !canFetch;
   $('#launcher-fetch').title = info && !info.logged_in ? 'Sign in to Steam first.' : '';
   $('#launcher-login').disabled = !loginReady;
@@ -208,7 +206,7 @@ function renderLauncher() {
       : job.status === 'done'
         ? (job.action === 'manifest' ? 'Build saved.' : 'Snapshot saved.')
         : 'Job failed.';
-    const hasLog = !!(job.log_tail || '').trim();
+    const hasLog = (job.log_tail || '').trim();
     $('#launcher-log-toggle').hidden = !hasLog;
     $('#launcher-log-toggle').textContent = launcher.showLog ? 'Hide' : 'Details';
     const log = $('#launcher-log');
@@ -358,7 +356,6 @@ async function pollLauncher() {
   }
 }
 
-/* ---- live watch --------------------------------------------------------- */
 
 function showLiveToast(text) {
   const toast = $('#live-toast');
@@ -428,7 +425,6 @@ async function pollLive() {
   }
 }
 
-/* ---- history ------------------------------------------------------------ */
 
 function historyStatRow(stats) {
   const host = document.createElement('div');
@@ -660,7 +656,6 @@ async function api(path) {
   return body;
 }
 
-/* ---- selects and timeline ------------------------------------------------ */
 
 function populateSelects() {
   const from = $('#from-select');
@@ -737,7 +732,6 @@ function renderHeader() {
   });
 }
 
-/* ---- rail ---------------------------------------------------------------- */
 
 function renderRail() {
   const data = state.data;
@@ -805,7 +799,6 @@ function renderRail() {
   $('#rail-foot').textContent = `${number.format(summary.entries || data.to.summary.entries)} files · ${number.format(data.to.summary.chunks)} chunks`;
 }
 
-/* ---- stats and table ----------------------------------------------------- */
 
 function statCard(label, value, sub, className = '') {
   const card = document.createElement('div');
@@ -927,7 +920,6 @@ function renderTable() {
   $('#limit').value = String(state.limit);
 }
 
-/* ---- inspector and chunks ------------------------------------------------ */
 
 function detailRow(label, value, className = '') {
   const key = document.createElement('div');
@@ -1018,7 +1010,6 @@ function renderChunks() {
   });
 }
 
-/* ---- loading ------------------------------------------------------------- */
 
 function showError(error) {
   const empty = $('#empty');
@@ -1105,7 +1096,6 @@ async function load() {
   }
 }
 
-/* ---- events -------------------------------------------------------------- */
 
 function bind() {
   $('#from-select').addEventListener('change', (event) => {

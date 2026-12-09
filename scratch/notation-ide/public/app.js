@@ -13,11 +13,11 @@ const notesEl = document.getElementById("notes");
 const pairsEl = document.getElementById("pairs");
 const proseEl = document.getElementById("prose");
 
-const SAMPLE = `- **A live compile can actually be stopped.**
-- **The Release Compile button asks first.** \`DMF_OT_compile.invoke\` calls \`invoke_confirm\`.
-- **Not checked.** The actual GUI click through the confirmation dialog.
+const SAMPLE = `- A live compile can actually be stopped.
+- The Release Compile button asks first. \`DMF_OT_compile.invoke\` calls \`invoke_confirm\`.
+- Not checked. The actual GUI click through the confirmation dialog.
 Not checked: the owner's .blend was not reopened here.
-- **Relevant.** See above; 4 counters; 2 flags
+- Relevant. See above; 4 counters; 2 flags
 0.22.4 accuracy continuous halo
 - see docs/history for the rest.
 The dock reserves its strip before it paints, so no frame is drawn over a work area it does not own.`;

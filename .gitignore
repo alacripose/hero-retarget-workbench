@@ -9,3 +9,12 @@ dist/
 # moved agents text are committed like any other file.
 # Cargo build output: it embeds the absolute build path, so it is regenerated rather than committed.
 **/target/
+
+# Screenshots are captures, not content: the tracker re-renders them.
+bar-ellipsis.png
+bar-text-check.png
+
+# A capture, not content: the disk ledger records one walk of the drives, and the prose
+# baseline is the copy the prose tool compares against.
+logs/drive-ledger/
+prose-baseline.json
