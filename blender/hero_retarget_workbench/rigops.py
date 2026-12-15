@@ -435,15 +435,92 @@ def action_rows(settings) -> list[tuple[object, object]]:
     return found
 
 
+WINDOWS_PATH_LIMIT = 260
+CUSTOM_BAKE_FIELD = "Custom bake folder (custom_bake_dir)"
+BUNDLE_SOURCE_MARKER = ".custom_bake_source"
+_SHORT_SLUG_LIMIT = 48
+
+
+def _raw_model_pick(settings) -> str:
+    slug = getattr(settings, "hero_slug", "") or ""
+    if slug in ("", "NONE"):
+        armature = getattr(settings, "target_armature", None)
+        slug = getattr(armature, "name", "") if armature is not None else "custom"
+    return str(slug or "").strip()
+
+
+def short_model_slug(value: str) -> str:
+    cleaned = str(value or "").strip().replace("\\", "/")
+    base = Path(cleaned).name if cleaned else ""
+    stem = Path(base).stem if base else ""
+    stem = re.sub(r"[^A-Za-z0-9_.-]+", "_", stem).strip("._") or "custom"
+    return stem[:_SHORT_SLUG_LIMIT].rstrip("._") or "custom"
+
+
+def _source_key(settings) -> str:
+    return _raw_model_pick(settings).replace("\\", "/").casefold()
+
+
 def output_folder(settings) -> Path:
     if getattr(settings, "custom_bake_dir", ""):
         return Path(bpy.path.abspath(settings.custom_bake_dir))
-    slug = getattr(settings, "hero_slug", "") or ""
-    if slug in ("", "NONE"):
-        armature = settings.target_armature
-        slug = armature.name if armature is not None else "custom"
-    slug = re.sub(r"[^A-Za-z0-9_.-]+", "_", slug).strip("._") or "custom"
+    slug = short_model_slug(_raw_model_pick(settings))
     return Path(core.project_root(settings)) / "artifacts" / "custom-anim" / slug
+
+
+def bundle_paths(settings, output: Path) -> dict:
+    slug = short_model_slug(_raw_model_pick(settings))
+    root = Path(output) / "models" / "heroes_staging"
+    return {
+        "slug": slug,
+        "root": root,
+        "skeleton": root / "dmx" / "mesh" / f"{slug}_custom_skel.dmx",
+        "vnmskel": root / f"{slug}_custom.vnmskel",
+    }
+
+
+def _refuse_long_path(path: Path) -> None:
+    length = len(str(path))
+    if length >= WINDOWS_PATH_LIMIT:
+        raise RigError(
+            f"custom-bake-path-too-long: {path} is {length} characters; "
+            f"paths must stay under {WINDOWS_PATH_LIMIT} on Windows. "
+            f"Set {CUSTOM_BAKE_FIELD} to a shorter folder."
+        )
+
+
+def check_output_paths(settings, output: Path) -> dict:
+    output = Path(output)
+    paths = bundle_paths(settings, output)
+    _refuse_long_path(output)
+    _refuse_long_path(paths["skeleton"])
+    _refuse_long_path(paths["vnmskel"])
+    return paths
+
+
+def _check_folder_claim(settings, output: Path) -> tuple[Path, str]:
+    marker = Path(output) / BUNDLE_SOURCE_MARKER
+    source = _source_key(settings)
+    if marker.is_file():
+        claimed = marker.read_text(encoding="utf-8").strip()
+        if claimed and claimed != source:
+            raise RigError(
+                f"custom-bake-folder-collision: {output} already belongs to {claimed}, not {source}. "
+                f"Set {CUSTOM_BAKE_FIELD} to a different folder."
+            )
+    return marker, source
+
+
+def prepare_output_folder(settings, rows=None) -> Path:
+    output = output_folder(settings)
+    check_output_paths(settings, output)
+    marker = None
+    if not getattr(settings, "custom_bake_dir", ""):
+        marker, source = _check_folder_claim(settings, output)
+    output.mkdir(parents=True, exist_ok=True)
+    if marker is not None:
+        marker.write_text(f"{source}\n", encoding="utf-8")
+    return output
 
 
 def _safe_label(row, index: int) -> str:
@@ -501,12 +578,9 @@ def export_bundle(settings, output: Path) -> dict:
     hero = settings.target_armature
     if custom is None or hero is None:
         raise RigError("custom-bake-needs-rigs: choose the hero and custom armatures")
-    slug = getattr(settings, "hero_slug", "") or ""
-    if slug in ("", "NONE"):
-        slug = hero.name
-    slug = re.sub(r"[^A-Za-z0-9_.-]+", "_", slug).strip("._") or "custom"
-    root = output / "models" / "heroes_staging" / slug
-    skeleton = root / "dmx" / "mesh" / f"{slug}_custom_skel.dmx"
+    output = Path(output)
+    paths = check_output_paths(settings, output)
+    skeleton = paths["skeleton"]
     skeleton.parent.mkdir(parents=True, exist_ok=True)
     old_target = settings.target_armature
     settings.target_armature = custom
@@ -519,7 +593,7 @@ def export_bundle(settings, output: Path) -> dict:
     if source is not None and source.is_file():
         relative = skeleton.relative_to(output).as_posix()
         text = source.read_text(encoding="utf-8", errors="replace")
-        document = root / f"{slug}_custom.vnmskel"
+        document = paths["vnmskel"]
         document.write_text(animgraph.point_skeleton(text, relative), encoding="utf-8")
     return {"skeleton": skeleton, "vnmskel": document}
 
@@ -542,8 +616,12 @@ def bake_all(
     rows = action_rows(settings)
     if not rows:
         raise RigError("custom-bake-needs-clips: import the hero's clips first")
-    output = Path(output) if output is not None else output_folder(settings)
-    output.mkdir(parents=True, exist_ok=True)
+    if output is None:
+        output = prepare_output_folder(settings, rows=rows)
+    else:
+        output = Path(output)
+        check_output_paths(settings, output)
+        output.mkdir(parents=True, exist_ok=True)
     apply_mapped_names(settings)
     baked = []
     for index, (row, action) in enumerate(rows):
@@ -639,8 +717,7 @@ def start_custom_bake(settings) -> int:
     rows = action_rows(settings)
     if not rows:
         raise RigError("custom-bake-needs-clips: import the hero's clips first")
-    output = output_folder(settings)
-    output.mkdir(parents=True, exist_ok=True)
+    output = prepare_output_folder(settings, rows=rows)
     apply_mapped_names(settings)
     _ACTIVE = _BakeJob(settings, rows, output)
     return len(rows)
