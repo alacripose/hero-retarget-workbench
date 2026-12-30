@@ -262,6 +262,23 @@ class StageTests(unittest.TestCase):
         self.assertEqual(manifest["custom_materials"], 1)
         self.assertEqual(manifest["custom_material_policy"], "overlay-verbatim")
 
+    def test_custom_material_inside_the_addon_is_not_copied_onto_itself(self):
+        relative = "models/heroes_staging/haze/materials/haze_body.vmat"
+        destination = self.root / "out" / "content" / "citadel_addons" / "haze_port"
+        source = destination / relative
+        source.parent.mkdir(parents=True)
+        source.write_bytes(b'"shader" "pbr.vfx"\n')
+        result = stage(
+            self.request(
+                material_target_dir="models/heroes_staging/haze/materials",
+                custom_materials=[MaterialCopy(source, "haze_body.vmat")],
+            )
+        )
+        verify(result)
+        self.assertTrue((result.root / relative).is_file())
+        self.assertEqual(source.read_bytes(), b'"shader" "pbr.vfx"\n')
+        self.assertEqual(result.custom_material_count, 0)
+
 
 if __name__ == "__main__":
     unittest.main()
