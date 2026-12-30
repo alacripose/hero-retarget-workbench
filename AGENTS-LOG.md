@@ -3,6 +3,10 @@
 Every dated record in the order it was written, kept in full. A record that still binds is
 named in `AGENTS.md`, and this file is the evidence behind it. Nothing here is summarised.
 
+## 2026-12-30 — T-VESPER-0001 stopped at copy-failed after Mint proof on the copy
+
+Buffy's piece on `thicc_mayu_v3` stopped at the addon's own stage step. The first run stopped at the proof gate (`axis-proof-refused`: `mesh, rig or bone map changed since the proof was minted`) and landed nothing. The second run pressed `dmf.mint_proof` on the copied blend only (proof `blake3:1632623880d`, current at tick 17, 8 checks pass; the installed addon was not the one that ran) and then `dmf.export_stage` returned `FINISHED` but its background staging job ended `FAILED` with `copy-failed`: the scene's `custom_materials_dir` points inside the content addon, so the custom-material copy step copied `body.vmat` onto itself (`shutil.SameFileError`). DMX export made 4 files with 0 errors and 10 warnings; Compile did not run; `game\citadel_addons\thicc_mayu_v3` was not created; `stage.json` is unchanged; 575 content files were overwritten before the failure. No window was viewed; timing is headless only. Recorded on `T-VESPER-0001`; probe report `probes/vesper-2026-12-30/mint_stage_compile.report.json` in the office and the untracked `data/probes/2026-12-30-vesper-real-stage-compile/` folder in this repository.
+
 ## 2026-11-20 — the copy gate reads the wrappers, and the installed pages were swept (0.22.9)
 
 **Owner instruction, verbatim:** *"Please update every user visible text and prose item in the blender addon with the 2-second scanning rule."* The owner then corrected the pass: it had improved files while never improving the launched add-on, and its green gate was reading only the strings it already knew how to find.
