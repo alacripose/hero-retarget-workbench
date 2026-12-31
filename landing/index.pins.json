@@ -89,7 +89,8 @@
   ],
   "scripts": [
     {
-      "src": "contour.js"
+      "src": "contour.js",
+      "module": true
     },
     {
       "src": "contour-boot.js",
@@ -139,7 +140,8 @@
       ],
       "scripts": [
         {
-          "src": "contour.js"
+          "src": "contour.js",
+          "module": true
         },
         {
           "src": "contour-boot.js",
@@ -214,7 +216,8 @@
       ],
       "scripts": [
         {
-          "src": "contour.js"
+          "src": "contour.js",
+          "module": true
         },
         {
           "src": "contour-boot.js",
@@ -251,7 +254,8 @@
       ],
       "scripts": [
         {
-          "src": "contour.js"
+          "src": "contour.js",
+          "module": true
         },
         {
           "src": "contour-boot.js",

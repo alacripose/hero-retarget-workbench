@@ -41,6 +41,8 @@ class PageContentTests(unittest.TestCase):
             sources = [item["src"] for item in entry["scripts"]]
             self.assertIn("contour.js", sources)
             self.assertIn("contour-boot.js", sources)
+            for item in entry["scripts"]:
+                self.assertTrue(item.get("module"), item)
 
     def test_landing_pins_are_the_family_page_set(self):
         pins = pages.landing_pins()
@@ -50,6 +52,10 @@ class PageContentTests(unittest.TestCase):
         for entry in pins["pages"]:
             sources = [item["src"] for item in entry["scripts"]]
             self.assertIn("contour-boot.js", sources)
+            for item in entry["scripts"]:
+                self.assertTrue(item.get("module"), item)
+        for item in pins["scripts"]:
+            self.assertTrue(item.get("module"), item)
         register = pins["blocks"][2]
         self.assertEqual(register["type"], "identity")
         self.assertIn("pages=SETUP, SOURCE, ASSETS, RETARGET, RELEASE", register["ids"])

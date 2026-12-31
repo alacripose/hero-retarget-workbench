@@ -22,6 +22,8 @@ jobs:
   test:
     name: Test and build
     runs-on: windows-latest
+    outputs:
+      release: ${{ steps.release_gate.outputs.release }}
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -56,6 +58,27 @@ jobs:
           name: hero-retarget-workbench-zip
           path: dist/*.zip
           if-no-files-found: error
+
+      - name: Decide whether the built version needs a release
+        id: release_gate
+        # A doc-only push keeps the version; it must pass and deploy pages without publishing a
+        # release. A real addon change bumps bl_info in its PR and differs from the latest tag.
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(python -c "import pathlib,re; text=pathlib.Path('blender/hero_retarget_workbench/__init__.py').read_text(encoding='utf-8'); print('.'.join(re.search(r'\"version\":\s*\((\d+),\s*(\d+),\s*(\d+)\)', text).groups()))")
+          tag="v${version}"
+          latest=$(gh api "repos/${GITHUB_REPOSITORY}/releases/latest" --jq '.tag_name' 2>/dev/null || echo "")
+          if [ "${tag}" = "${latest}" ]; then
+            echo "release=false" >> "${GITHUB_OUTPUT}"
+            echo "Built version ${version} matches the latest release ${latest}; the release job skips."
+          else
+            echo "release=true" >> "${GITHUB_OUTPUT}"
+            echo "Built version ${version} differs from the latest release ${latest:-none}; the release job runs."
+          fi
 
   pages:
     name: Check family pages
@@ -92,7 +115,7 @@ jobs:
 
   release:
     name: Publish main release
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.test.outputs.release == 'true'
     needs: [test, pages]
     runs-on: ubuntu-latest
     permissions:
