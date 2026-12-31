@@ -177,7 +177,7 @@ def page_pins(page):
             {"type": "identity", "heading": "Panels", "ids": ["panels"]},
             {"type": "noscript", "text": "No page read without a script"},
         ],
-        "scripts": [{"src": "contour.js"}, {"src": "contour-boot.js", "module": True}],
+        "scripts": [{"src": "contour.js", "module": True}, {"src": "contour-boot.js", "module": True}],
         "footer": {"spans": [{"id": "panels", "class": "mono", "title": "panels", "text": ", ".join(panels)}]},
     }
 
@@ -200,7 +200,9 @@ def _page_register_rows():
 
 
 def _landing_scripts():
-    return [{"src": "contour.js"}, {"src": "contour-boot.js", "module": True}]
+    # contour.js is an ES module (it exports loadContour and fillContours); a classic script tag throws
+    # SyntaxError: Unexpected token 'export'. Both files load as modules.
+    return [{"src": "contour.js", "module": True}, {"src": "contour-boot.js", "module": True}]
 
 
 def landing_pins():
