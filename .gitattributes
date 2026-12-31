@@ -1,0 +1,5 @@
+# The family page writer emits LF bytes; keep them byte-exact on every checkout so page --check holds.
+landing/*.html -text
+landing/index.pins.json text eol=lf
+# The pinned page module is hashed as bytes; keep LF so the pin holds on Windows checkouts.
+tools/page_writer/src/page.rs -text
