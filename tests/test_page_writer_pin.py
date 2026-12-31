@@ -1,4 +1,3 @@
-import hashlib
 import json
 import unittest
 from pathlib import Path
@@ -7,14 +6,21 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class PageWriterPinTests(unittest.TestCase):
-    def test_page_module_matches_the_pin(self):
-        pin = json.loads((ROOT / "tools" / "page_writer" / "PIN.json").read_text(encoding="utf-8"))
-        source = (ROOT / "tools" / "page_writer" / "src" / "page.rs").read_bytes()
-        # A Windows checkout may expand LF to CRLF; the pin names the source bytes with LF.
-        normalized = source.replace(b"\r\n", b"\n")
-        self.assertEqual(hashlib.sha256(normalized).hexdigest(), pin["sha256_lf"])
-        self.assertEqual(len(normalized.decode("utf-8").splitlines()), pin["lines"])
-        self.assertEqual(pin["repository"], "https://github.com/alacripose/orchestration-devkit")
+    def test_writer_pin_names_door_source_and_pins_digests(self):
+        pin = json.loads((ROOT / "landing" / "writer-pin.json").read_text(encoding="utf-8"))
+        self.assertEqual(pin["writer"]["repo"], "alacripose/orchestration-devkit")
+        self.assertTrue(pin["writer"]["source_digest"].startswith("blake3:"))
+        self.assertEqual(pin["pins"]["path"], "landing/pages.pins.json")
+        self.assertTrue(pin["pins"]["digest"].startswith("blake3:"))
+        pins = json.loads((ROOT / pin["pins"]["path"]).read_text(encoding="utf-8"))
+        self.assertIn("settings", pins)
+        self.assertIn("midnight", pins["settings"]["themes"])
+        for page in pins["pages"]:
+            path = ROOT / "landing" / page["out"]
+            self.assertTrue(path.is_file(), f"missing emitted page {path}")
+            text = path.read_text(encoding="utf-8")
+            self.assertIn("data-theme=", text)
+            self.assertIn("theme-switch", text)
 
 
 if __name__ == "__main__":

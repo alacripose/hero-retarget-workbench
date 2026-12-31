@@ -1,0 +1,14 @@
+{
+  "schema": "pages.writer-pin/1",
+  "ticket": "T-PAGES-0001",
+  "writer": {
+    "repo": "alacripose/orchestration-devkit",
+    "commit": "14a5627b75e038b8c2886943fe5a067677aa20cc",
+    "source": "src/page.rs",
+    "source_digest": "blake3:15810b06b7b0cce24fbfd10d5b577b1be29b1d9911b6d8d7ab089ef57db3393b"
+  },
+  "pins": {
+    "path": "landing/pages.pins.json",
+    "digest": "blake3:d56668ecbadefa0013f68c80a0d1bccf0b77714cb29c97425199fe01a2a37bba"
+  }
+}

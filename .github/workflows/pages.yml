@@ -1,15 +1,14 @@
 name: pages
 
-# The pages are generated and checked by "CI and release" (job "Check family pages"): the pinned
-# family page writer runs page --check and page --audit on landing/index.html, landing/build.html,
-# landing/status.html and landing/faq.html. This workflow does not render or edit a page. It
-# publishes the committed landing/ folder to GitHub Pages after that workflow succeeds on main.
+# The pages are not authored here. This workflow fetches the pinned door page writer
+# from the public door snapshot alacripose/orchestration-devkit, verifies the writer
+# source digest and the pins digest from landing/writer-pin.json, emits and checks
+# every page from landing/pages.pins.json, audits the contour, and publishes landing/.
 
 on:
-  workflow_run:
-    workflows: ["CI and release"]
-    types: [completed]
+  push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -22,16 +21,98 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  check:
+    name: Emit and check the pages with the pinned writer
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Read the writer pin
+        id: pin
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -c "import json; p=json.load(open('landing/writer-pin.json')); print('repo='+p['writer']['repo']); print('commit='+p['writer']['commit']); print('source='+p['writer']['source']); print('source_digest='+p['writer']['source_digest']); print('pins='+p['pins']['path']); print('pins_digest='+p['pins']['digest'])" >> "$GITHUB_OUTPUT"
+
+      - name: Fetch the pinned door writer
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.pin.outputs.repo }}
+          ref: ${{ steps.pin.outputs.commit }}
+          path: .family-writer
+
+      - name: Install the door build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libssl-dev libxkbcommon-dev \
+            libwayland-dev libvulkan-dev libasound2-dev
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Build the pinned door
+        working-directory: .family-writer
+        env:
+          CARGO_PROFILE_RELEASE_DEBUG: "0"
+          CARGO_PROFILE_RELEASE_STRIP: symbols
+          CARGO_INCREMENTAL: "0"
+        run: cargo build --release --bin devkit-example
+
+      - name: Verify the writer source digest and the pins digest
+        shell: bash
+        env:
+          SOURCE: ${{ steps.pin.outputs.source }}
+          SOURCE_DIGEST: ${{ steps.pin.outputs.source_digest }}
+          PINS: ${{ steps.pin.outputs.pins }}
+          PINS_DIGEST: ${{ steps.pin.outputs.pins_digest }}
+        run: |
+          set -euo pipefail
+          door=.family-writer/target/release/devkit-example
+          got_source=$("$door" hash ".family-writer/$SOURCE")
+          if [ "$got_source" != "$SOURCE_DIGEST" ]; then
+            echo "writer-pin-mismatch: source $got_source wanted $SOURCE_DIGEST" >&2
+            exit 1
+          fi
+          got_pins=$("$door" hash "$PINS")
+          if [ "$got_pins" != "$PINS_DIGEST" ]; then
+            echo "writer-pin-mismatch: pins $got_pins wanted $PINS_DIGEST" >&2
+            exit 1
+          fi
+          echo "writer source $got_source and pins $got_pins match the pin"
+
+      - name: Emit, check and audit the pages
+        shell: bash
+        env:
+          DEVKIT_ROOT: ${{ github.workspace }}/.family-writer
+          DEVKIT_MARKER: ${{ github.workspace }}/.family-writer/devkit-marker.json
+        run: |
+          set -euo pipefail
+          mkdir -p .family-writer/tickets
+          printf '%s\n' 'ticket T-PAGES-0001' > .family-writer/tickets/T-PAGES-0001.md
+          key_a="$RUNNER_TEMP/key-a.key"
+          key_b="$RUNNER_TEMP/key-b.key"
+          openssl rand -hex 32 > "$key_a"
+          openssl rand -hex 32 > "$key_b"
+          .family-writer/target/release/devkit-example drift --emit \
+            --path "$DEVKIT_MARKER" --ticket T-PAGES-0001 --key-a "$key_a" --key-b "$key_b"
+          door=.family-writer/target/release/devkit-example
+          for spec in "landing index.html" "build build.html" "status status.html" "faq faq.html" "readme readme.html"; do
+            set -- $spec
+            "$door" page --pins landing/pages.pins.json --page "$1" --out "landing/$2" --check
+            "$door" page --audit "landing/$2"
+          done
+          git diff --exit-code -- landing
+
   deploy:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    name: Publish the pages
+    needs: check
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
