@@ -17,6 +17,11 @@ web-dark dossier for the addon: the live-build workbench, the measured Haze
 readings, the hard boundaries, and the install path. The native Blender panel
 keeps Blender's own controls.
 
+GitHub Pages publishes the committed `landing/` folder at
+https://alacripose.github.io/hero-retarget-workbench/ after the `CI and release`
+workflow succeeds on `main`. `.github/workflows/pages.yml` does not render or
+edit a page; the pages job in `ci.yml` generates and checks them.
+
 ## What is here
 
 | Path | Purpose |
