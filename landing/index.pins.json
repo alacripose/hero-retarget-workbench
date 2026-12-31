@@ -1,0 +1,263 @@
+{
+  "schema": "hero-retarget-workbench.page/1",
+  "title": "Hero Retarget Workbench",
+  "theme": "#0c0e11",
+  "styles": [
+    "controls.css"
+  ],
+  "header": {
+    "title": "Hero Retarget Workbench",
+    "state": "Blender 5.4 addon"
+  },
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "Custom mesh"
+    },
+    {
+      "type": "paragraph",
+      "text": "Hero Retarget Workbench fits a custom model onto a live Deadlock hero. It stages the model as a CSDK13 addon. It proves the weights with BLAKE3."
+    },
+    {
+      "type": "identity",
+      "heading": "Current register",
+      "ids": [
+        "pages=SETUP, SOURCE, ASSETS, RETARGET, RELEASE",
+        "panels=25",
+        "writer=forge/page_content.py"
+      ]
+    },
+    {
+      "type": "table",
+      "heading": "Page register",
+      "columns": [
+        "Page",
+        "Panels"
+      ],
+      "rows": [
+        [
+          "SETUP",
+          "3"
+        ],
+        [
+          "SOURCE",
+          "2"
+        ],
+        [
+          "ASSETS",
+          "6"
+        ],
+        [
+          "RETARGET",
+          "10"
+        ],
+        [
+          "RELEASE",
+          "4"
+        ],
+        [
+          "Total",
+          "25"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Build the addon"
+    },
+    {
+      "type": "paragraph",
+      "text": "Build the addon zip with tools/build_addon.py. Install the zip in Blender 5.4 from Install from Disk. Main runs the release when work reaches main."
+    },
+    {
+      "type": "actions",
+      "items": [
+        {
+          "label": "Source",
+          "href": "https://github.com/alacripose/hero-retarget-workbench"
+        },
+        {
+          "label": "Releases",
+          "href": "https://github.com/alacripose/hero-retarget-workbench/releases"
+        }
+      ]
+    },
+    {
+      "type": "noscript",
+      "text": "No page read without a script"
+    }
+  ],
+  "scripts": [
+    {
+      "src": "contour.js"
+    },
+    {
+      "src": "contour-boot.js",
+      "module": true
+    }
+  ],
+  "pages": [
+    {
+      "name": "build",
+      "out": "build.html",
+      "title": "Build the addon",
+      "theme": "#0c0e11",
+      "styles": [
+        "controls.css"
+      ],
+      "header": {
+        "title": "Hero Retarget Workbench",
+        "state": "build the addon"
+      },
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Build the zip"
+        },
+        {
+          "type": "paragraph",
+          "text": "Run tools/build_addon.py to build the addon zip. The builder reads the version from bl_info. Push to main creates the matching tag and release."
+        },
+        {
+          "type": "steps",
+          "heading": "Build steps",
+          "items": [
+            "Run tools/build_addon.py.",
+            "Install the zip in Blender 5.4.",
+            "Push to main for the release."
+          ]
+        },
+        {
+          "type": "actions",
+          "items": [
+            {
+              "label": "Releases",
+              "href": "https://github.com/alacripose/hero-retarget-workbench/releases"
+            }
+          ]
+        }
+      ],
+      "scripts": [
+        {
+          "src": "contour.js"
+        },
+        {
+          "src": "contour-boot.js",
+          "module": true
+        }
+      ]
+    },
+    {
+      "name": "status",
+      "out": "status.html",
+      "title": "Workbench status",
+      "theme": "#0c0e11",
+      "styles": [
+        "controls.css"
+      ],
+      "header": {
+        "title": "Hero Retarget Workbench",
+        "state": "current registers"
+      },
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Current registers"
+        },
+        {
+          "type": "paragraph",
+          "text": "The page copy lives in forge/page_content.py. The family page writer emits every page from landing/index.pins.json. CI checks every page with page --check and page --audit."
+        },
+        {
+          "type": "identity",
+          "heading": "Register values",
+          "ids": [
+            "pages=SETUP, SOURCE, ASSETS, RETARGET, RELEASE",
+            "panels=25",
+            "writer=forge/page_content.py"
+          ]
+        },
+        {
+          "type": "table",
+          "heading": "Page register",
+          "columns": [
+            "Page",
+            "Panels"
+          ],
+          "rows": [
+            [
+              "SETUP",
+              "3"
+            ],
+            [
+              "SOURCE",
+              "2"
+            ],
+            [
+              "ASSETS",
+              "6"
+            ],
+            [
+              "RETARGET",
+              "10"
+            ],
+            [
+              "RELEASE",
+              "4"
+            ],
+            [
+              "Total",
+              "25"
+            ]
+          ]
+        }
+      ],
+      "scripts": [
+        {
+          "src": "contour.js"
+        },
+        {
+          "src": "contour-boot.js",
+          "module": true
+        }
+      ]
+    },
+    {
+      "name": "faq",
+      "out": "faq.html",
+      "title": "Workbench questions",
+      "theme": "#0c0e11",
+      "styles": [
+        "controls.css"
+      ],
+      "header": {
+        "title": "Hero Retarget Workbench",
+        "state": "common questions"
+      },
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Questions"
+        },
+        {
+          "type": "steps",
+          "heading": "FAQ",
+          "items": [
+            "A custom model fits a live Deadlock hero. The workbench stages a CSDK13 addon.",
+            "Releases come from push to main. Each release carries its own version tag.",
+            "The family page writer emits every page. Edit forge/page_content.py and rebuild."
+          ]
+        }
+      ],
+      "scripts": [
+        {
+          "src": "contour.js"
+        },
+        {
+          "src": "contour-boot.js",
+          "module": true
+        }
+      ]
+    }
+  ]
+}

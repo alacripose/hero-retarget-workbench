@@ -185,6 +185,111 @@ def page_pins(page):
 def all_page_pins():
     return {"schema": PAGE_SCHEMA, "theme": "#0c0e11", "pages": [page_pins(page) for page in PAGES]}
 
+
+LANDING_SCHEMA = "hero-retarget-workbench.page/1"
+LANDING_PAGES = ("build", "status", "faq")
+
+
+def _page_register_rows():
+    rows = []
+    for page in PAGES:
+        count = sum(1 for owner in PAGE_BY_ID.values() if owner == page)
+        rows.append([page, str(count)])
+    rows.append(["Total", str(len(PAGE_BY_ID))])
+    return rows
+
+
+def _landing_scripts():
+    return [{"src": "contour.js"}, {"src": "contour-boot.js", "module": True}]
+
+
+def landing_pins():
+    """The family landing page set, emitted by the pinned page writer from this writer's registers."""
+    pages_text = ", ".join(PAGES)
+    register = [
+        "pages=" + pages_text,
+        "panels=" + str(len(PAGE_BY_ID)),
+        "writer=forge/page_content.py",
+    ]
+    landing = {
+        "schema": LANDING_SCHEMA,
+        "title": "Hero Retarget Workbench",
+        "theme": "#0c0e11",
+        "styles": ["controls.css"],
+        "header": {"title": "Hero Retarget Workbench", "state": "Blender 5.4 addon"},
+        "blocks": [
+            {"type": "heading", "text": "Custom mesh"},
+            {"type": "paragraph", "text": "Hero Retarget Workbench fits a custom model onto a live Deadlock hero. It stages the model as a CSDK13 addon. It proves the weights with BLAKE3."},
+            {"type": "identity", "heading": "Current register", "ids": register},
+            {"type": "table", "heading": "Page register", "columns": ["Page", "Panels"], "rows": _page_register_rows()},
+            {"type": "heading", "text": "Build the addon"},
+            {"type": "paragraph", "text": "Build the addon zip with tools/build_addon.py. Install the zip in Blender 5.4 from Install from Disk. Main runs the release when work reaches main."},
+            {"type": "actions", "items": [
+                {"label": "Source", "href": "https://github.com/alacripose/hero-retarget-workbench"},
+                {"label": "Releases", "href": "https://github.com/alacripose/hero-retarget-workbench/releases"},
+            ]},
+            {"type": "noscript", "text": "No page read without a script"},
+        ],
+        "scripts": _landing_scripts(),
+    }
+    named = [
+        {
+            "name": "build",
+            "out": "build.html",
+            "title": "Build the addon",
+            "theme": "#0c0e11",
+            "styles": ["controls.css"],
+            "header": {"title": "Hero Retarget Workbench", "state": "build the addon"},
+            "blocks": [
+                {"type": "heading", "text": "Build the zip"},
+                {"type": "paragraph", "text": "Run tools/build_addon.py to build the addon zip. The builder reads the version from bl_info. Push to main creates the matching tag and release."},
+                {"type": "steps", "heading": "Build steps", "items": [
+                    "Run tools/build_addon.py.",
+                    "Install the zip in Blender 5.4.",
+                    "Push to main for the release.",
+                ]},
+                {"type": "actions", "items": [
+                    {"label": "Releases", "href": "https://github.com/alacripose/hero-retarget-workbench/releases"},
+                ]},
+            ],
+            "scripts": _landing_scripts(),
+        },
+        {
+            "name": "status",
+            "out": "status.html",
+            "title": "Workbench status",
+            "theme": "#0c0e11",
+            "styles": ["controls.css"],
+            "header": {"title": "Hero Retarget Workbench", "state": "current registers"},
+            "blocks": [
+                {"type": "heading", "text": "Current registers"},
+                {"type": "paragraph", "text": "The page copy lives in forge/page_content.py. The family page writer emits every page from landing/index.pins.json. CI checks every page with page --check and page --audit."},
+                {"type": "identity", "heading": "Register values", "ids": register},
+                {"type": "table", "heading": "Page register", "columns": ["Page", "Panels"], "rows": _page_register_rows()},
+            ],
+            "scripts": _landing_scripts(),
+        },
+        {
+            "name": "faq",
+            "out": "faq.html",
+            "title": "Workbench questions",
+            "theme": "#0c0e11",
+            "styles": ["controls.css"],
+            "header": {"title": "Hero Retarget Workbench", "state": "common questions"},
+            "blocks": [
+                {"type": "heading", "text": "Questions"},
+                {"type": "steps", "heading": "FAQ", "items": [
+                    "A custom model fits a live Deadlock hero. The workbench stages a CSDK13 addon.",
+                    "Releases come from push to main. Each release carries its own version tag.",
+                    "The family page writer emits every page. Edit forge/page_content.py and rebuild.",
+                ]},
+            ],
+            "scripts": _landing_scripts(),
+        },
+    ]
+    landing["pages"] = named
+    return landing
+
 TEXTS = {
     "hint_0391c88b40": "No S2V vmdl set, so choose one under Files",
     "hint_0a7881ce24": "Mapped groups is the strict choice, limited to the vertex's own mapped family",

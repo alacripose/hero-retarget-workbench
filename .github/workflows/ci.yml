@@ -1,9 +1,15 @@
 name: CI and release
 
+# CI runs on every branch push and every pull request. The release runs only on a push to main: the
+# test job builds the addon zip, the release job tags that main commit with the zip version and
+# publishes or updates the GitHub release. A merged branch can no longer miss its release because no
+# tag push is needed. The pages job builds the pinned family page writer and refuses any landing page
+# that is not the writer's output from landing/index.pins.json.
+
 on:
   push:
     branches:
-      - main
+      - "**"
     tags:
       - "v*"
   pull_request:
@@ -51,11 +57,44 @@ jobs:
           path: dist/*.zip
           if-no-files-found: error
 
-  release:
-    name: Publish tagged release
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: test
+  pages:
+    name: Check family pages
     runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build the pinned family page writer with the small Rust profile
+        env:
+          CARGO_PROFILE_RELEASE_DEBUG: "0"
+          CARGO_PROFILE_RELEASE_STRIP: symbols
+          CARGO_INCREMENTAL: "0"
+          CARGO_TARGET_DIR: ${{ github.workspace }}/artifacts/family-page-writer-target
+        run: cargo build --release --locked --bin page-writer --manifest-path tools/page_writer/Cargo.toml
+
+      - name: Register the page pins from forge.page_content
+        run: python tools/build_pages.py
+
+      - name: Generate, check and audit the pages with the family page writer
+        shell: bash
+        run: |
+          set -euo pipefail
+          python tools/build_pages.py --writer "artifacts/family-page-writer-target/release/page-writer.exe" --check --audit
+          git diff --exit-code -- landing
+
+  release:
+    name: Publish main release
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [test, pages]
+    runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
@@ -65,24 +104,30 @@ jobs:
           name: hero-retarget-workbench-zip
           path: dist
 
-      - name: Publish release with zip
+      - name: Tag main and publish the release with the zip
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          tag="${GITHUB_REF_NAME}"
-          expected="${tag#v}"
           zip_file=$(find dist -maxdepth 1 -type f -name 'hero_retarget_workbench-*.zip' -print -quit)
           if [ -z "${zip_file}" ]; then
             echo "The test job produced no addon zip." >&2
             exit 1
           fi
-          actual=$(basename "${zip_file}" .zip)
-          actual="${actual#hero_retarget_workbench-}"
-          if [ "${actual}" != "${expected}" ]; then
-            echo "Tag ${tag} expects version ${expected}, but the zip is ${actual}." >&2
-            exit 1
+          version=$(basename "${zip_file}" .zip)
+          version="${version#hero_retarget_workbench-}"
+          tag="v${version}"
+          if tag_sha=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${tag}" --jq '.object.sha' 2>/dev/null); then
+            if [ "${tag_sha}" != "${GITHUB_SHA}" ]; then
+              echo "Tag ${tag} points at ${tag_sha}, not ${GITHUB_SHA}. Bump bl_info version for this release." >&2
+              exit 1
+            fi
+          else
+            gh api "repos/${GITHUB_REPOSITORY}/git/refs" \
+              -f ref="refs/tags/${tag}" \
+              -f sha="${GITHUB_SHA}" >/dev/null
+            echo "Created tag ${tag} at ${GITHUB_SHA}."
           fi
           if gh release view "${tag}" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
             gh release upload "${tag}" "${zip_file}" -R "${GITHUB_REPOSITORY}" --clobber
@@ -90,6 +135,7 @@ jobs:
             gh release create "${tag}" "${zip_file}" \
               -R "${GITHUB_REPOSITORY}" \
               --title "Hero Retarget Workbench ${tag}" \
-              --generate-notes
+              --generate-notes \
+              --verify-tag
           fi
           gh release edit "${tag}" -R "${GITHUB_REPOSITORY}" --draft=false

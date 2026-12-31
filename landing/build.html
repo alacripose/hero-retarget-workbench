@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c0e11">
+  <title>Build the addon</title>
+  <link rel="stylesheet" href="./controls.css">
+</head>
+<body>
+  <header class="bar surface" data-contour="card">
+    <div class="mark surface" data-contour="card" aria-hidden="true"></div>
+    <div class="title">
+      <h1>Hero Retarget Workbench</h1>
+      <p id="state" class="state">build the addon</p>
+    </div>
+  </header>
+
+  <main class="steps surface" data-contour="card">
+    <h2>Build the zip</h2>
+    <p>Run tools/build_addon. py to build the addon zip. The builder reads the version from bl_info.</p>
+    <p>Push to main creates the matching tag and release.</p>
+    <h2>Build steps</h2>
+    <ol>
+      <li>Run tools/build_addon.py.</li>
+      <li>Install the zip in Blender 5.4.</li>
+      <li>Push to main for the release.</li>
+    </ol>
+    <div class="act">
+      <a class="popit-button surface" data-contour="card" href="https://github.com/alacripose/hero-retarget-workbench/releases"><span>Releases</span></a>
+    </div>
+  </main>
+
+  <script src="./contour.js"></script>
+  <script type="module" src="./contour-boot.js"></script>
+</body>
+</html>
