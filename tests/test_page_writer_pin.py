@@ -12,7 +12,7 @@ class PageWriterPinTests(unittest.TestCase):
         source = (ROOT / "tools" / "page_writer" / "src" / "page.rs").read_bytes()
         # A Windows checkout may expand LF to CRLF; the pin names the source bytes with LF.
         normalized = source.replace(b"\r\n", b"\n")
-        self.assertEqual(hashlib.sha256(normalized).hexdigest(), pin["sha256"])
+        self.assertEqual(hashlib.sha256(normalized).hexdigest(), pin["sha256_lf"])
         self.assertEqual(len(normalized.decode("utf-8").splitlines()), pin["lines"])
         self.assertEqual(pin["repository"], "https://github.com/alacripose/orchestration-devkit")
 
