@@ -231,6 +231,10 @@ export function fillContours(root) {
 // never stand in for the contour again.
 export function refuse(element, code) {
   if (!element || element.dataset.refused === code) return false;
+  // T-BUFFY-0031 (Buffy's blue-arrow answer 4, 2026-12-27): never strip paint from a foreign overlay.
+  // A node outside the page's own body (a browser panel badge appended to <html>, for example) is another
+  // program's surface; the shell must not paint over it or break someone else's screen.
+  if (!document.body || !document.body.contains(element)) return false;
   element.dataset.refused = code;
   element.style.background = "none";
   element.style.border = "0";
@@ -263,6 +267,8 @@ export function auditSurfaces(root) {
     // turns a spinner into a still block. The exception is claimed in markup, not by !important.
     if (element.closest("[data-contour-exempt]")) return;
     if (element === document.documentElement || element === document.body) return;
+    // A foreign overlay outside the page's own body is not this page's surface; leave it alone (answer 4).
+    if (!document.body || !document.body.contains(element)) return;
     if (refuse(element, "surface-not-nine-slice")) refused += 1;
   });
   return refused;

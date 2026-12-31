@@ -3,8 +3,8 @@ name: CI and release
 # CI runs on every branch push and every pull request. The release runs only on a push to main: the
 # test job builds the addon zip, the release job tags that main commit with the zip version and
 # publishes or updates the GitHub release. A merged branch can no longer miss its release because no
-# tag push is needed. The pages job builds the pinned family page writer and refuses any landing page
-# that is not the writer's output from landing/index.pins.json.
+# tag push is needed. The pages workflow builds the pinned door page writer and refuses any landing
+# page that is not the writer output from landing/pages.pins.json.
 
 on:
   push:
@@ -80,43 +80,10 @@ jobs:
             echo "Built version ${version} differs from the latest release ${latest:-none}; the release job runs."
           fi
 
-  pages:
-    name: Check family pages
-    runs-on: windows-latest
-    steps:
-      - name: Check out source
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-
-      - name: Set up Rust
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Build the pinned family page writer with the small Rust profile
-        env:
-          CARGO_PROFILE_RELEASE_DEBUG: "0"
-          CARGO_PROFILE_RELEASE_STRIP: symbols
-          CARGO_INCREMENTAL: "0"
-          CARGO_TARGET_DIR: ${{ github.workspace }}/artifacts/family-page-writer-target
-        run: cargo build --release --locked --bin page-writer --manifest-path tools/page_writer/Cargo.toml
-
-      - name: Register the page pins from forge.page_content
-        run: python tools/build_pages.py
-
-      - name: Generate, check and audit the pages with the family page writer
-        shell: bash
-        run: |
-          set -euo pipefail
-          python tools/build_pages.py --writer "artifacts/family-page-writer-target/release/page-writer.exe" --check --audit
-          git diff --exit-code -- landing
-
   release:
     name: Publish main release
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.test.outputs.release == 'true'
-    needs: [test, pages]
+    needs: [test]
     runs-on: ubuntu-latest
     permissions:
       contents: write

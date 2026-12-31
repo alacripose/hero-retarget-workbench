@@ -1,0 +1,171 @@
+{
+  "schema": "hero-retarget-workbench.page-set/1",
+  "theme": "#0c0e11",
+  "styles": ["controls.css", "contour-theme.css", "pages.css"],
+  "settings": {
+    "theme": "midnight",
+    "frame": "popit",
+    "material": "glass",
+    "motion": "pop",
+    "motionPreference": "full",
+    "dpi": "comfortable",
+    "switchLabel": "Switch theme",
+    "themes": {
+      "midnight": { "bg": "#0c0e11", "fg": "#e8edf2", "accent": "#6ea8ff", "surface": "rgba(255,255,255,0.06)" },
+      "paper": { "bg": "#f6f1e7", "fg": "#1c1a17", "accent": "#b25b2a", "surface": "rgba(0,0,0,0.05)" },
+      "dawn": { "bg": "#1a1024", "fg": "#f3e8ff", "accent": "#f0a6ff", "surface": "rgba(255,255,255,0.07)" }
+    }
+  },
+  "scripts": [
+    { "src": "contour-audit.js" },
+    { "src": "contour-boot.js", "module": true }
+  ],
+  "pages": [
+    {
+      "name": "landing",
+      "out": "index.html",
+      "title": "Hero Retarget Workbench",
+      "header": {
+        "title": "Hero Retarget Workbench",
+        "state": "Blender 5.4 addon",
+        "actions": [
+          { "kind": "button", "id": "build-link", "class": "ghost popit-button surface", "title": "Open the build page", "label": "Build" },
+          { "kind": "button", "id": "readme-link", "class": "ghost popit-button surface", "title": "Open the readme page", "label": "Readme" }
+        ]
+      },
+      "blocks": [
+        { "type": "paragraph", "text": "Hero Retarget Workbench fits a custom model onto a live Deadlock hero. It stages the model as a CSDK13 addon. It proves the weights with BLAKE3." },
+        { "type": "heading", "text": "One writer" },
+        { "type": "paragraph", "text": "The family door page writer emits every page here. That same writer builds the Basement Chat PWA. It carries the popit app look and the Settings themes. The browser stores the chosen theme and restores it later." },
+        { "type": "actions", "items": [
+          { "label": "Readme", "href": "./readme.html" },
+          { "label": "Build", "href": "./build.html" },
+          { "label": "Status", "href": "./status.html" },
+          { "label": "FAQ", "href": "./faq.html" }
+        ] },
+        { "type": "heading", "text": "Pages in this set" },
+        { "type": "table", "heading": "Page set", "columns": ["Page", "Source", "Writer"], "rows": [
+          ["Landing", "pages.pins.json", "door page writer"],
+          ["Build", "pages.pins.json", "door page writer"],
+          ["Status", "pages.pins.json", "door page writer"],
+          ["FAQ", "pages.pins.json", "door page writer"],
+          ["Readme", "pages.pins.json", "door page writer"]
+        ] },
+        { "type": "heading", "text": "Pinned writer" },
+        { "type": "steps", "heading": "Pinned path", "items": [
+          "This repo records one writer pin.",
+          "CI fetches that writer revision.",
+          "The writer emits every page.",
+          "The check proves each page.",
+          "The workflow publishes the pages."
+        ] },
+        { "type": "heading", "text": "Settings themes" },
+        { "type": "paragraph", "text": "The Settings document names a theme, frame, material and motion profile. The writer emits those values as page attributes. It emits each palette as colour roles. The switch cycles midnight, paper and dawn." },
+        { "type": "heading", "text": "Contour and control sheet" },
+        { "type": "paragraph", "text": "Every surface carries the family contour. The controls come from controls.css. The theme sheet comes from popit-shell. The writer audit refuses a page that drops the contour." },
+        { "type": "heading", "text": "Install the addon" },
+        { "type": "paragraph", "text": "Build the addon zip from the forge tools. Install the zip in Blender 5.4 from Install from Disk. The addon reads the hero list from the live game." },
+        { "type": "heading", "text": "Scroll proof" },
+        { "type": "paragraph", "text": "This page runs long on purpose. The proof scrolls from the top to the footer. Each section holds real pinned text. Each theme keeps the text readable." },
+        { "type": "paragraph", "text": "The writer keeps the family look. One writer emits every page. No repo keeps a copy of the renderer. No person hand-writes a page." },
+        { "type": "fine", "text": "Rendered by the door page writer. Pins are the only source." }
+      ]
+    },
+    {
+      "name": "build",
+      "out": "build.html",
+      "title": "Build - Hero Retarget Workbench",
+      "header": { "title": "Build", "state": "from pins" },
+      "blocks": [
+        { "type": "paragraph", "text": "Build the addon zip with the forge build tool. The builder reads the version from the addon metadata. Run the checkout from the repo root." },
+        { "type": "steps", "heading": "Steps", "items": [
+          "Install the test dependencies.",
+          "Run the build addon tool.",
+          "Check the zip identity.",
+          "Install the zip in Blender.",
+          "Open the addon panel."
+        ] },
+        { "type": "table", "heading": "Outputs", "columns": ["Output", "Path"], "rows": [
+          ["Landing", "landing/index.html"],
+          ["Build", "landing/build.html"],
+          ["Status", "landing/status.html"],
+          ["FAQ", "landing/faq.html"],
+          ["Readme", "landing/readme.html"]
+        ] },
+        { "type": "actions", "items": [
+          { "label": "Landing", "href": "./index.html" },
+          { "label": "Status", "href": "./status.html" }
+        ] }
+      ]
+    },
+    {
+      "name": "status",
+      "out": "status.html",
+      "title": "Status - Hero Retarget Workbench",
+      "header": { "title": "Status", "state": "recorded readings" },
+      "blocks": [
+        { "type": "paragraph", "text": "The workbench reads the live hero list from the game. The addon copies the hero model byte for byte. The CSDK13 compiler builds the addon output." },
+        { "type": "table", "heading": "Page status", "columns": ["Page", "Emitted", "Checked"], "rows": [
+          ["Landing", "yes", "yes"],
+          ["Build", "yes", "yes"],
+          ["Status", "yes", "yes"],
+          ["FAQ", "yes", "yes"],
+          ["Readme", "yes", "yes"]
+        ] },
+        { "type": "paragraph", "text": "The writer refuses a page that drifts from its pins. It refuses a page without the contour. The proving case rejects a page without Settings themes." },
+        { "type": "actions", "items": [
+          { "label": "Landing", "href": "./index.html" },
+          { "label": "Readme", "href": "./readme.html" }
+        ] }
+      ]
+    },
+    {
+      "name": "faq",
+      "out": "faq.html",
+      "title": "FAQ - Hero Retarget Workbench",
+      "header": { "title": "FAQ", "state": "common questions" },
+      "blocks": [
+        { "type": "heading", "text": "Why one writer" },
+        { "type": "paragraph", "text": "Three writers made three kinds of page. The family retires the old copies. One writer removes the drift between them." },
+        { "type": "heading", "text": "Where do themes come from" },
+        { "type": "paragraph", "text": "The popit Settings app holds the theme palettes. The writer reads the Settings document from pins. It emits the theme switch on every page." },
+        { "type": "heading", "text": "How do I switch the theme" },
+        { "type": "paragraph", "text": "Press the theme button. The page cycles to the next named theme. The browser stores the choice for the next visit." },
+        { "type": "heading", "text": "Does the addon edit the hero model" },
+        { "type": "paragraph", "text": "The addon copies the hero model byte for byte. The compiler handoff keeps that copy intact. The old addon migration names one written exception." },
+        { "type": "actions", "items": [
+          { "label": "Landing", "href": "./index.html" },
+          { "label": "Build", "href": "./build.html" }
+        ] }
+      ]
+    },
+    {
+      "name": "readme",
+      "out": "readme.html",
+      "title": "Readme - Hero Retarget Workbench",
+      "header": { "title": "Readme", "state": "how the pages work" },
+      "blocks": [
+        { "type": "paragraph", "text": "Hero Retarget Workbench is a Blender addon and a Python core. Its pages come from the one family page writer. The writer pin holds two digests." },
+        { "type": "steps", "heading": "For a new repo", "items": [
+          "Add one pins file.",
+          "Record the writer pin.",
+          "Fetch the pinned writer.",
+          "Emit every page set member.",
+          "Run the check and audit.",
+          "Publish the emitted bytes."
+        ] },
+        { "type": "paragraph", "text": "The workflow fetches the public door snapshot. It verifies the writer source digest. It verifies the pins digest. It builds the writer and emits the pages." },
+        { "type": "actions", "items": [
+          { "label": "Landing", "href": "./index.html" },
+          { "label": "FAQ", "href": "./faq.html" }
+        ] },
+        { "type": "footer", "spans": [
+          { "id": "writer", "class": "mono", "title": "The page writer", "text": "door page writer" },
+          { "id": "pin", "class": "mono", "title": "Writer pin", "text": "source digest and pins digest" }
+        ], "links": [
+          { "class": "mono", "href": "./index.html", "title": "Back to the landing page", "label": "landing" }
+        ] }
+      ]
+    }
+  ]
+}
