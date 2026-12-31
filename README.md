@@ -281,22 +281,27 @@ rotated while its mesh data was upright.
 
 ## Continuous integration and releases
 
-`.github/workflows/ci.yml` runs on every push to `main`, every pull request,
-and every version tag. It runs the unit tests, builds the addon zip, and uploads
-the zip as a workflow artifact on Windows with Python 3.13.
+`.github/workflows/ci.yml` runs on every branch push, every pull request,
+and every version tag. The test job runs the unit tests, builds the addon zip,
+and uploads the zip as a workflow artifact on Windows with Python 3.13. The
+pages job builds the pinned family page writer in `tools/page_writer` (the
+verbatim `src/page.rs` from `alacripose/orchestration-devkit` at the commit in
+`tools/page_writer/PIN.json`), writes `landing/index.pins.json` from
+`forge/page_content.py`, and runs `page --check` and `page --audit` on
+`landing/index.html`, `landing/build.html`, `landing/status.html` and
+`landing/faq.html`. A hand-edited page fails as `page-not-generated`.
 
-A tag such as `v0.2.8` also runs the release job after the test job. The job
-checks that the zip version matches the tag, then creates or updates the release
-with `hero_retarget_workbench-<version>.zip` attached. A rerun replaces the asset
-rather than leaving the release without a zip.
+A push to `main` also runs the release job after the test and pages jobs. The
+job reads the version from the built zip name, creates the tag `v<version>` on
+that main commit when the tag is absent, and creates or updates the release with
+`hero_retarget_workbench-<version>.zip` attached. A rerun replaces the asset. If
+the tag for the zip version already points at another commit, the job refuses
+until `bl_info["version"]` is bumped. A merged branch no longer misses its
+release because no tag push is needed.
 
 ```bash
-git tag v0.2.8
-git push origin v0.2.8
+python tools/build_pages.py --writer path/to/devkit-example --check --audit
 ```
-
-The tag must match `bl_info["version"]`. The workflow rejects a mismatch before
-it publishes anything.
 
 ## Workflow
 

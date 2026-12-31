@@ -42,6 +42,21 @@ class PageContentTests(unittest.TestCase):
             self.assertIn("contour.js", sources)
             self.assertIn("contour-boot.js", sources)
 
+    def test_landing_pins_are_the_family_page_set(self):
+        pins = pages.landing_pins()
+        self.assertEqual(pins["schema"], pages.LANDING_SCHEMA)
+        self.assertEqual([entry["name"] for entry in pins["pages"]], list(pages.LANDING_PAGES))
+        self.assertEqual([entry["name"] for entry in pins["pages"]], ["build", "status", "faq"])
+        for entry in pins["pages"]:
+            sources = [item["src"] for item in entry["scripts"]]
+            self.assertIn("contour-boot.js", sources)
+        register = pins["blocks"][2]
+        self.assertEqual(register["type"], "identity")
+        self.assertIn("pages=SETUP, SOURCE, ASSETS, RETARGET, RELEASE", register["ids"])
+        self.assertIn("panels=25", register["ids"])
+        table = [block for block in pins["blocks"] if block["type"] == "table"][0]
+        self.assertEqual(table["rows"][-1], ["Total", "25"])
+
     def test_status_icons_and_labels(self):
         self.assertEqual(pages.status_icon("ERROR"), "ERROR")
         self.assertEqual(pages.status_icon("WARN", style="bubble"), "STATUS_WARNING")
