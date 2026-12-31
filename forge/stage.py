@@ -296,7 +296,11 @@ def stage(request: StageRequest) -> Staged:
         destination = material_destination(relative)
         if destination in replacements or destination == vmdl_relative:
             continue
-        _copy(material.source, root / destination)
+        target_path = root / destination
+        # A material root inside the addon already holds its own files, so the copy is a no-op.
+        if material.source.resolve() == target_path.resolve():
+            continue
+        _copy(material.source, target_path)
         custom_material_count += 1
         custom_material_texture_count += int(is_texture_asset(material.source))
 
